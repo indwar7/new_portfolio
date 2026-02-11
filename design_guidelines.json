@@ -1,0 +1,139 @@
+{
+  "identity": {
+    "persona": "E1",
+    "tone": "Sleek, High-Tech, Professional, Winner",
+    "vibe": "Sonic Lamb inspired - Dark, Smooth, Animated, Frequency/Wave motifs"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Space Grotesk, sans-serif",
+      "body": "DM Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-6xl md:text-8xl font-bold tracking-tighter",
+      "h2": "text-4xl md:text-5xl font-bold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-semibold",
+      "body": "text-base md:text-lg leading-relaxed",
+      "small": "text-sm font-medium tracking-wide uppercase"
+    }
+  },
+  "colors": {
+    "palette": {
+      "background": {
+        "default": "#05050A",
+        "paper": "#0A0A12",
+        "subtle": "#12121F"
+      },
+      "primary": {
+        "main": "#00E5FF",
+        "glow": "0 0 20px rgba(0, 229, 255, 0.5)"
+      },
+      "secondary": {
+        "main": "#7000FF",
+        "glow": "0 0 20px rgba(112, 0, 255, 0.5)"
+      },
+      "text": {
+        "primary": "#FFFFFF",
+        "secondary": "#A1A1AA",
+        "muted": "#52525B"
+      },
+      "accent": {
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "error": "#EF4444"
+      }
+    },
+    "gradients": {
+      "hero": "linear-gradient(to right, #00E5FF, #7000FF)",
+      "card": "linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%)",
+      "glow_text": "linear-gradient(to right, #fff, #a5a5a5)"
+    }
+  },
+  "visual_enhancers": {
+    "radius": "rounded-xl",
+    "shadows": {
+      "card": "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
+      "glow": "0 0 15px rgba(0, 229, 255, 0.3)"
+    },
+    "borders": {
+      "subtle": "1px solid rgba(255, 255, 255, 0.08)",
+      "highlight": "1px solid rgba(0, 229, 255, 0.3)"
+    },
+    "effects": {
+      "glass": "backdrop-filter backdrop-blur-lg bg-opacity-10 bg-white border border-white/10",
+      "noise": "url('/noise.png') opacity-5"
+    }
+  },
+  "layout_strategy": {
+    "container": "max-w-7xl mx-auto px-6 md:px-12",
+    "spacing": {
+      "section": "py-24 md:py-32",
+      "element": "gap-6 md:gap-8"
+    },
+    "grid_system": {
+      "projects": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8",
+      "bento": "grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[minmax(180px,auto)]"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-white text-black hover:bg-gray-200 rounded-full px-8 py-3 font-medium transition-all transform hover:scale-105",
+      "outline": "border border-white/20 text-white hover:bg-white/10 rounded-full px-8 py-3 transition-all"
+    },
+    "cards": {
+      "project": "group relative overflow-hidden rounded-2xl bg-white/5 border border-white/10 hover:border-primary/50 transition-all duration-500",
+      "skill": "flex flex-col items-center justify-center p-6 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5"
+    },
+    "inputs": {
+      "default": "bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary/50 transition-colors placeholder:text-white/30"
+    }
+  },
+  "motion": {
+    "library": "framer-motion",
+    "settings": {
+      "transition": {
+        "type": "spring",
+        "stiffness": 100,
+        "damping": 20
+      },
+      "stagger": 0.1
+    },
+    "animations": {
+      "fade_up": {
+        "initial": { "opacity": 0, "y": 20 },
+        "whileInView": { "opacity": 1, "y": 0 },
+        "viewport": { "once": true }
+      },
+      "scale_hover": {
+        "whileHover": { "scale": 1.02 }
+      }
+    }
+  },
+  "image_urls": {
+    "hero_bg": "https://images.unsplash.com/photo-1710957987034-cea509422852?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "abstract_lines": "https://images.unsplash.com/photo-1764258560214-71d5f28852d0?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "coding_abstract": "https://images.unsplash.com/photo-1764258560078-fe9909b3da5c?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "sih_winner_placeholder": "https://images.unsplash.com/photo-1763355873517-a0a40128305b?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "flutter_dev": "https://images.unsplash.com/photo-1744974086616-8cd4368609ba?crop=entropy&cs=srgb&fm=jpg&q=85"
+  },
+  "instructions_to_main_agent": [
+    "Implement a 'Sound Wave' or 'Frequency' visual motif in the Hero section to honor the 'Sonic Lamb' inspiration.",
+    "Use the 'Space Grotesk' font for all major headings to give a futuristic/tech feel.",
+    "Ensure the 'SIH 2025 Winner' achievement is prominent, possibly using a gold/yellow accent glow distinct from the main theme.",
+    "The 'Projects' section should use a Bento Grid layout for visual interest.",
+    "The 'Contact' form must be wired to send data to the FastAPI backend (mock the endpoint call if backend is not ready).",
+    "Use 'lucide-react' for all icons.",
+    "Ensure all interactive elements have 'data-testid' attributes.",
+    "Implement smooth scrolling using 'lenis' or standard CSS 'scroll-behavior: smooth'.",
+    "Create a 'Timeline' component for Work Experience.",
+    "Use the provided image URLs for backgrounds and placeholders. Do not leave empty src attributes."
+  ],
+  "universal_guidelines": [
+    "Do not use generic gradients. Use subtle, deep gradients.",
+    "Ensure high contrast for text readability (WCAG AA).",
+    "Add micro-interactions to all buttons and cards (hover lift, glow).",
+    "Use 'sonner' for toast notifications.",
+    "Keep the design mobile-responsive first."
+  ]
+}
