@@ -122,6 +122,106 @@ const SoundWave = () => (
   </div>
 );
 
+// Mobile Phone Reveal Section
+const MobileReveal = () => {
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"]
+  });
+
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.6, 1.2, 0.8]);
+  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0]);
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], [100, 0, -50]);
+  const textOpacity = useTransform(scrollYProgress, [0.3, 0.5, 0.7], [0, 1, 0]);
+  const textY = useTransform(scrollYProgress, [0.3, 0.5, 0.7], [50, 0, -50]);
+
+  return (
+    <section ref={containerRef} className="mobile-reveal-section" data-testid="mobile-reveal-section">
+      <div className="mobile-reveal-container">
+        {/* Background text that reveals */}
+        <motion.div 
+          className="reveal-text-container"
+          style={{ opacity: textOpacity, y: textY }}
+        >
+          <h2 className="reveal-text">
+            <span className="gradient-text">Building</span> the Future
+          </h2>
+          <p className="reveal-subtext">One App at a Time</p>
+        </motion.div>
+
+        {/* Mobile Phone */}
+        <motion.div 
+          className="mobile-phone-wrapper"
+          style={{ scale, opacity, y }}
+        >
+          <div className="mobile-phone">
+            <div className="phone-notch"></div>
+            <div className="phone-screen">
+              <div className="phone-app-grid">
+                <div className="phone-app flutter-app">
+                  <Smartphone size={24} />
+                  <span>Flutter</span>
+                </div>
+                <div className="phone-app firebase-app">
+                  <Cloud size={24} />
+                  <span>Firebase</span>
+                </div>
+                <div className="phone-app code-app">
+                  <Code2 size={24} />
+                  <span>Code</span>
+                </div>
+                <div className="phone-app api-app">
+                  <Database size={24} />
+                  <span>APIs</span>
+                </div>
+              </div>
+              <div className="phone-stats">
+                <div className="stat-row">
+                  <span>Apps Built</span>
+                  <span className="stat-value">5+</span>
+                </div>
+                <div className="stat-row">
+                  <span>Users Served</span>
+                  <span className="stat-value">500+</span>
+                </div>
+                <div className="stat-row">
+                  <span>Code Quality</span>
+                  <span className="stat-value">A+</span>
+                </div>
+              </div>
+            </div>
+            <div className="phone-button"></div>
+          </div>
+          
+          {/* Floating elements */}
+          <motion.div 
+            className="floating-badge badge-1"
+            animate={{ y: [-10, 10, -10], rotate: [-5, 5, -5] }}
+            transition={{ duration: 4, repeat: Infinity }}
+          >
+            <Trophy size={20} className="gold-icon" />
+            <span>SIH Winner</span>
+          </motion.div>
+          
+          <motion.div 
+            className="floating-badge badge-2"
+            animate={{ y: [10, -10, 10], rotate: [5, -5, 5] }}
+            transition={{ duration: 3.5, repeat: Infinity }}
+          >
+            <Zap size={20} />
+            <span>40% Faster</span>
+          </motion.div>
+        </motion.div>
+
+        {/* Ambient glow effects */}
+        <div className="reveal-glow-1"></div>
+        <div className="reveal-glow-2"></div>
+      </div>
+    </section>
+  );
+};
+
 // Navigation
 const Navigation = ({ activeSection }) => {
   const [isOpen, setIsOpen] = useState(false);
