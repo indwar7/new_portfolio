@@ -5,13 +5,14 @@
 }
 
 :root {
-  --bg-default: #05050A;
-  --bg-paper: #0A0A12;
-  --bg-subtle: #12121F;
-  --primary: #00E5FF;
-  --primary-glow: 0 0 20px rgba(0, 229, 255, 0.5);
-  --secondary: #7000FF;
-  --secondary-glow: 0 0 20px rgba(112, 0, 255, 0.5);
+  --bg-default: #000000;
+  --bg-paper: #0A0A0F;
+  --bg-subtle: #12121A;
+  --primary: #A855F7;
+  --primary-glow: 0 0 30px rgba(168, 85, 247, 0.6);
+  --secondary: #7C3AED;
+  --secondary-glow: 0 0 30px rgba(124, 58, 237, 0.6);
+  --accent: #C084FC;
   --text-primary: #FFFFFF;
   --text-secondary: #A1A1AA;
   --text-muted: #52525B;
@@ -54,7 +55,7 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary);
+  background: linear-gradient(to bottom, var(--primary), var(--secondary));
   border-radius: 4px;
 }
 
