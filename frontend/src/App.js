@@ -817,6 +817,7 @@ function App() {
       <Toaster position="top-right" theme="dark" />
       <Navigation activeSection={activeSection} />
       <Hero />
+      <MobileReveal />
       <About />
       <Skills />
       <Experience />
