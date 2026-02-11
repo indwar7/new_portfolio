@@ -128,7 +128,7 @@
 .glow-orb-1 {
   width: 600px;
   height: 600px;
-  background: rgba(0, 229, 255, 0.15);
+  background: rgba(168, 85, 247, 0.2);
   top: -200px;
   right: -100px;
 }
@@ -136,7 +136,7 @@
 .glow-orb-2 {
   width: 400px;
   height: 400px;
-  background: rgba(112, 0, 255, 0.2);
+  background: rgba(124, 58, 237, 0.25);
   bottom: -100px;
   left: -100px;
 }
