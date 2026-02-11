@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { Toaster, toast } from 'sonner';
 import { 
   Menu, X, Github, Linkedin, Mail, Phone, MapPin, Download, 
