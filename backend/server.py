@@ -18,11 +18,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 # MongoDB connection
 MONGO_URL = os.environ.get("MONGO_URL")
-DB_NAME = os.environ.get("DB_NAME", "portfolio_db")
-client = AsyncIOMotorClient(MONGO_URL)
-db = client[DB_NAME]
+if not MONGO_URL:
+    print("Warning: MONGO_URL not found. Database features will be disabled.")
+    db = None
+else:
+    try:
+        client = AsyncIOMotorClient(MONGO_URL)
+        DB_NAME = os.environ.get("DB_NAME", "portfolio_db")
+        db = client[DB_NAME]
+    except Exception as e:
+        print(f"Failed to connect to MongoDB: {e}")
+        db = None
 
 class ContactMessage(BaseModel):
     name: str
@@ -31,10 +40,18 @@ class ContactMessage(BaseModel):
 
 @app.get("/api/health")
 async def health_check():
-    return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
+    db_status = "connected" if db is not None else "disconnected"
+    return {
+        "status": "healthy",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "database": db_status
+    }
 
 @app.post("/api/contact")
 async def submit_contact(contact: ContactMessage):
+    if db is None:
+        raise HTTPException(status_code=503, detail="Database not configured")
+    
     try:
         doc = {
             "name": contact.name,
@@ -49,6 +66,9 @@ async def submit_contact(contact: ContactMessage):
 
 @app.get("/api/contacts")
 async def get_contacts():
+    if db is None:
+        return {"contacts": [], "warning": "Database not configured"}
+        
     contacts = []
     cursor = db.contacts.find({}, {"_id": 0})
     async for doc in cursor:

@@ -1,14 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { Toaster, toast } from 'sonner';
 import { 
-  Menu, X, Github, Linkedin, Mail, Phone, MapPin, Download, 
+  Menu, X, Github, Linkedin, Mail, Phone, MapPin, 
   ExternalLink, Trophy, Award, Code2, Smartphone, Database, 
-  Cloud, Zap, ChevronRight, Send, ArrowUp
+  Cloud, Zap, ChevronRight, Send, ArrowUp, Sparkles, Star,
+  Globe, Wallet, MapPinned, Heart, TrendingUp
 } from 'lucide-react';
 import './App.css';
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || '';
 
 // Profile Data
 const profileData = {
@@ -72,32 +71,49 @@ const experiences = [
 
 const projects = [
   {
+    title: "SafaiPay",
+    description: "Civic-tech platform incentivizing citizens to keep cities clean via real rewards. Features OTP auth, GPS reports, garbage pickup booking, wallet with Razorpay integration, leaderboard & city cleanliness map.",
+    tech: ["Flutter", "Firebase", "Google Maps", "Razorpay"],
+    github: "https://github.com/indwar7/SafaiPay",
+    icon: Wallet,
+    featured: true,
+    color: "#10B981"
+  },
+  {
     title: "TrackMate",
-    description: "National-level GPS trip detection app with offline sync. 40% accuracy improvement.",
+    description: "SIH 2025 Winner 🏆 — National-level GPS trip detection app for NATPAC. Auto trip detection, offline sync, manual trip logging, Google Maps route drawing & secure API integration.",
     tech: ["Flutter", "Firebase", "Google Maps API"],
-    github: "https://github.com/indwar7",
-    featured: true
+    github: "https://github.com/indwar7/TRACKMATE",
+    icon: MapPinned,
+    featured: true,
+    color: "#A855F7"
   },
   {
     title: "Peanut Trading App",
-    description: "Real-time commodity trading platform supporting 500+ users.",
-    tech: ["Flutter", "Firebase", "REST API"],
-    github: "https://github.com/indwar7",
-    featured: true
+    description: "Real-time commodity trading platform serving 500+ users. Clean MVVM architecture, REST API integration, profit calculation & promotional campaigns.",
+    tech: ["Flutter", "Dart", "REST API"],
+    github: "https://github.com/indwar7/peanut-service",
+    icon: TrendingUp,
+    featured: true,
+    color: "#F59E0B"
   },
   {
     title: "Sikkim Tourism App",
-    description: "Cross-platform tourism app covering 50+ destinations. 70% stability improvement.",
+    description: "Cross-platform tourism app covering 50+ destinations. 70% stability improvement with optimized state management.",
     tech: ["Flutter", "Firebase", "Google Maps"],
     github: "https://github.com/indwar7",
-    featured: false
+    icon: Globe,
+    featured: false,
+    color: "#0EA5E9"
   },
   {
     title: "Heart Disease Prediction",
-    description: "ML healthcare prediction system with 85% accuracy.",
-    tech: ["Python", "TensorFlow", "Flutter"],
-    github: "https://github.com/indwar7",
-    featured: false
+    description: "ML healthcare prediction system with 85% accuracy. Data analysis using Python, NumPy, Pandas & Tableau visualization.",
+    tech: ["Python", "NumPy", "Pandas", "Tableau"],
+    github: "https://github.com/indwar7/heart-diseases",
+    icon: Heart,
+    featured: false,
+    color: "#EF4444"
   }
 ];
 
@@ -108,118 +124,132 @@ const achievements = [
   { title: "NCC B Certificate", subtitle: "National Cadet Corps", icon: Award, highlight: false }
 ];
 
-// Animated Wave Component
-const SoundWave = () => (
-  <div className="sound-wave">
-    {[...Array(12)].map((_, i) => (
-      <motion.div
-        key={i}
-        className="wave-bar"
-        animate={{ scaleY: [1, Math.random() * 2 + 0.5, 1] }}
-        transition={{ duration: 0.5 + Math.random() * 0.5, repeat: Infinity, delay: i * 0.1 }}
-      />
-    ))}
-  </div>
-);
+// Particle Background for Hero
+const ParticleField = () => {
+  const canvasRef = useRef(null);
+  
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animationId;
+    let particles = [];
+    
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    
+    // Create particles
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + 0.5,
+        speedX: (Math.random() - 0.5) * 0.5,
+        speedY: (Math.random() - 0.5) * 0.5,
+        opacity: Math.random() * 0.5 + 0.1,
+        pulse: Math.random() * Math.PI * 2,
+      });
+    }
+    
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      particles.forEach((p, i) => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.pulse += 0.02;
+        
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+        
+        const glow = Math.sin(p.pulse) * 0.3 + 0.7;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * glow, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(168, 85, 247, ${p.opacity * glow})`;
+        ctx.fill();
+        
+        // Draw connections
+        particles.forEach((p2, j) => {
+          if (i >= j) return;
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(168, 85, 247, ${0.08 * (1 - dist / 120)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        });
+      });
+      
+      animationId = requestAnimationFrame(animate);
+    };
+    animate();
+    
+    return () => {
+      cancelAnimationFrame(animationId);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+  
+  return <canvas ref={canvasRef} className="particle-canvas" />;
+};
 
-// Mobile Phone Reveal Section
-const MobileReveal = () => {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.6, 1.2, 0.8]);
-  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0]);
-  const y = useTransform(scrollYProgress, [0, 0.5, 1], [100, 0, -50]);
-  const textOpacity = useTransform(scrollYProgress, [0.3, 0.5, 0.7], [0, 1, 0]);
-  const textY = useTransform(scrollYProgress, [0.3, 0.5, 0.7], [50, 0, -50]);
-
+// Animated text reveal
+const AnimatedText = ({ text, className, delay = 0 }) => {
   return (
-    <section ref={containerRef} className="mobile-reveal-section" data-testid="mobile-reveal-section">
-      <div className="mobile-reveal-container">
-        {/* Background text that reveals */}
-        <motion.div 
-          className="reveal-text-container"
-          style={{ opacity: textOpacity, y: textY }}
-        >
-          <h2 className="reveal-text">
-            <span className="gradient-text">Building</span> the Future
-          </h2>
-          <p className="reveal-subtext">One App at a Time</p>
-        </motion.div>
-
-        {/* Mobile Phone */}
-        <motion.div 
-          className="mobile-phone-wrapper"
-          style={{ scale, opacity, y }}
-        >
-          <div className="mobile-phone">
-            <div className="phone-notch"></div>
-            <div className="phone-screen">
-              <div className="phone-app-grid">
-                <div className="phone-app flutter-app">
-                  <Smartphone size={24} />
-                  <span>Flutter</span>
-                </div>
-                <div className="phone-app firebase-app">
-                  <Cloud size={24} />
-                  <span>Firebase</span>
-                </div>
-                <div className="phone-app code-app">
-                  <Code2 size={24} />
-                  <span>Code</span>
-                </div>
-                <div className="phone-app api-app">
-                  <Database size={24} />
-                  <span>APIs</span>
-                </div>
-              </div>
-              <div className="phone-stats">
-                <div className="stat-row">
-                  <span>Apps Built</span>
-                  <span className="stat-value">5+</span>
-                </div>
-                <div className="stat-row">
-                  <span>Users Served</span>
-                  <span className="stat-value">500+</span>
-                </div>
-                <div className="stat-row">
-                  <span>Code Quality</span>
-                  <span className="stat-value">A+</span>
-                </div>
-              </div>
-            </div>
-            <div className="phone-button"></div>
-          </div>
-          
-          {/* Floating elements */}
-          <motion.div 
-            className="floating-badge badge-1"
-            animate={{ y: [-10, 10, -10], rotate: [-5, 5, -5] }}
-            transition={{ duration: 4, repeat: Infinity }}
-          >
-            <Trophy size={20} className="gold-icon" />
-            <span>SIH Winner</span>
-          </motion.div>
-          
-          <motion.div 
-            className="floating-badge badge-2"
-            animate={{ y: [10, -10, 10], rotate: [5, -5, 5] }}
-            transition={{ duration: 3.5, repeat: Infinity }}
-          >
-            <Zap size={20} />
-            <span>40% Faster</span>
-          </motion.div>
-        </motion.div>
-
-        {/* Ambient glow effects */}
-        <div className="reveal-glow-1"></div>
-        <div className="reveal-glow-2"></div>
-      </div>
-    </section>
+    <motion.span
+      className={className}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay }}
+    >
+      {text}
+    </motion.span>
   );
+};
+
+// Animated Counter
+const Counter = ({ end, suffix = "", duration = 2 }) => {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setIsVisible(true); },
+      { threshold: 0.3 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible) return;
+    let start = 0;
+    const increment = end / (duration * 60);
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= end) {
+        setCount(end);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(start));
+      }
+    }, 1000 / 60);
+    return () => clearInterval(timer);
+  }, [isVisible, end, duration]);
+
+  return <span ref={ref}>{count}{suffix}</span>;
 };
 
 // Navigation
@@ -269,29 +299,48 @@ const Navigation = ({ activeSection }) => {
   );
 };
 
-// Hero Section
+// Hero Section — Redesigned with particles, grid lines, and floating elements
 const Hero = () => {
   const [typedText, setTypedText] = useState('');
-  const fullText = "Flutter Developer";
+  const titles = ["Flutter Developer", "Mobile Engineer", "SIH Winner"];
+  const [titleIndex, setTitleIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
   
   useEffect(() => {
-    let i = 0;
-    const timer = setInterval(() => {
-      if (i < fullText.length) {
-        setTypedText(fullText.slice(0, i + 1));
-        i++;
-      } else {
-        clearInterval(timer);
-      }
-    }, 100);
-    return () => clearInterval(timer);
-  }, []);
+    const currentTitle = titles[titleIndex];
+    let timeout;
+    
+    if (!isDeleting && typedText === currentTitle) {
+      timeout = setTimeout(() => setIsDeleting(true), 2000);
+    } else if (isDeleting && typedText === '') {
+      setIsDeleting(false);
+      setTitleIndex((prev) => (prev + 1) % titles.length);
+    } else {
+      timeout = setTimeout(() => {
+        setTypedText(
+          isDeleting
+            ? currentTitle.substring(0, typedText.length - 1)
+            : currentTitle.substring(0, typedText.length + 1)
+        );
+      }, isDeleting ? 50 : 100);
+    }
+    
+    return () => clearTimeout(timeout);
+  }, [typedText, isDeleting, titleIndex]);
 
   return (
     <section id="hero" className="hero" data-testid="hero-section">
+      {/* Particle Background */}
+      <ParticleField />
+      
+      {/* Grid overlay */}
+      <div className="hero-grid-overlay" />
+      
+      {/* Animated gradient orbs */}
       <div className="hero-bg-effects">
         <div className="glow-orb glow-orb-1" />
         <div className="glow-orb glow-orb-2" />
+        <div className="glow-orb glow-orb-3" />
       </div>
       
       <div className="hero-content">
@@ -301,33 +350,69 @@ const Hero = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <div className="hero-badge">
+          <motion.div 
+            className="hero-badge"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.3, type: "spring" }}
+          >
             <Trophy size={16} className="gold-icon" />
             <span>SIH 2025 Winner</span>
-          </div>
+            <Sparkles size={14} className="gold-icon" />
+          </motion.div>
           
           <h1 className="hero-title">
-            Hi, I'm <span className="gradient-text">{profileData.name.split(' ')[0]}</span>
+            <motion.span
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              Hi, I'm{' '}
+            </motion.span>
+            <motion.span 
+              className="gradient-text hero-name"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              {profileData.name.split(' ')[0]}
+            </motion.span>
           </h1>
           
           <h2 className="hero-subtitle">
-            {typedText}<span className="cursor">|</span>
+            <span className="hero-typed">{typedText}</span>
+            <span className="cursor">|</span>
           </h2>
           
-          <p className="hero-description">
+          <motion.p 
+            className="hero-description"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 }}
+          >
             {profileData.tagline}. Crafting immersive mobile experiences with Flutter, Firebase & modern technologies.
-          </p>
+          </motion.p>
           
-          <div className="hero-cta">
-            <a href="#contact" className="btn btn-primary" data-testid="hero-contact-btn">
+          <motion.div 
+            className="hero-cta"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
+          >
+            <a href="#contact" className="btn btn-primary btn-glow" data-testid="hero-contact-btn">
               Get In Touch <ChevronRight size={18} />
             </a>
             <a href="#projects" className="btn btn-outline" data-testid="hero-projects-btn">
               View Work
             </a>
-          </div>
+          </motion.div>
           
-          <div className="hero-socials">
+          <motion.div 
+            className="hero-socials"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
+          >
             <a href={profileData.github} target="_blank" rel="noopener noreferrer" className="social-link" data-testid="hero-github">
               <Github size={20} />
             </a>
@@ -337,7 +422,7 @@ const Hero = () => {
             <a href={`mailto:${profileData.email}`} className="social-link" data-testid="hero-email">
               <Mail size={20} />
             </a>
-          </div>
+          </motion.div>
         </motion.div>
         
         <motion.div 
@@ -346,11 +431,76 @@ const Hero = () => {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.2 }}
         >
+          {/* Rotating rings */}
+          <motion.div 
+            className="hero-ring hero-ring-1"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          />
+          <motion.div 
+            className="hero-ring hero-ring-2"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+          />
+          
           <div className="hero-image-glow" />
           <img src={profileData.profileImage} alt="Abhaydeep Indwar" className="hero-image" />
-          <SoundWave />
+          
+          {/* Floating tech badges */}
+          <motion.div 
+            className="hero-float-badge hfb-1"
+            animate={{ y: [-8, 8, -8] }}
+            transition={{ duration: 3, repeat: Infinity }}
+          >
+            <Smartphone size={16} />
+            <span>Flutter</span>
+          </motion.div>
+          <motion.div 
+            className="hero-float-badge hfb-2"
+            animate={{ y: [8, -8, 8] }}
+            transition={{ duration: 3.5, repeat: Infinity }}
+          >
+            <Cloud size={16} />
+            <span>Firebase</span>
+          </motion.div>
+          <motion.div 
+            className="hero-float-badge hfb-3"
+            animate={{ y: [-6, 6, -6] }}
+            transition={{ duration: 4, repeat: Infinity }}
+          >
+            <Star size={16} />
+            <span>500+ Users</span>
+          </motion.div>
         </motion.div>
       </div>
+      
+      {/* Stats strip */}
+      <motion.div 
+        className="hero-stats-strip"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.2 }}
+      >
+        <div className="hero-stat-item">
+          <span className="hero-stat-number gradient-text"><Counter end={5} suffix="+" /></span>
+          <span className="hero-stat-label">Apps Built</span>
+        </div>
+        <div className="hero-stat-divider" />
+        <div className="hero-stat-item">
+          <span className="hero-stat-number gradient-text"><Counter end={500} suffix="+" /></span>
+          <span className="hero-stat-label">Users Served</span>
+        </div>
+        <div className="hero-stat-divider" />
+        <div className="hero-stat-item">
+          <span className="hero-stat-number gradient-text"><Counter end={3} suffix="+" /></span>
+          <span className="hero-stat-label">Internships</span>
+        </div>
+        <div className="hero-stat-divider" />
+        <div className="hero-stat-item">
+          <span className="hero-stat-number gradient-text">₹<Counter end={1.5} suffix="L" duration={1.5} /></span>
+          <span className="hero-stat-label">SIH Prize</span>
+        </div>
+      </motion.div>
       
       <motion.div 
         className="scroll-indicator"
@@ -360,6 +510,102 @@ const Hero = () => {
         <span>Scroll Down</span>
         <div className="scroll-line" />
       </motion.div>
+    </section>
+  );
+};
+
+// Mobile Phone Reveal Section
+const MobileReveal = () => {
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"]
+  });
+
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.6, 1.2, 0.8]);
+  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0]);
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], [100, 0, -50]);
+  const textOpacity = useTransform(scrollYProgress, [0.3, 0.5, 0.7], [0, 1, 0]);
+  const textY = useTransform(scrollYProgress, [0.3, 0.5, 0.7], [50, 0, -50]);
+
+  return (
+    <section ref={containerRef} className="mobile-reveal-section" data-testid="mobile-reveal-section">
+      <div className="mobile-reveal-container">
+        <motion.div 
+          className="reveal-text-container"
+          style={{ opacity: textOpacity, y: textY }}
+        >
+          <h2 className="reveal-text">
+            <span className="gradient-text">Building</span> the Future
+          </h2>
+          <p className="reveal-subtext">One App at a Time</p>
+        </motion.div>
+
+        <motion.div 
+          className="mobile-phone-wrapper"
+          style={{ scale, opacity, y }}
+        >
+          <div className="mobile-phone">
+            <div className="phone-notch"></div>
+            <div className="phone-screen">
+              <div className="phone-app-grid">
+                <div className="phone-app flutter-app">
+                  <Smartphone size={24} />
+                  <span>Flutter</span>
+                </div>
+                <div className="phone-app firebase-app">
+                  <Cloud size={24} />
+                  <span>Firebase</span>
+                </div>
+                <div className="phone-app code-app">
+                  <Code2 size={24} />
+                  <span>Code</span>
+                </div>
+                <div className="phone-app api-app">
+                  <Database size={24} />
+                  <span>APIs</span>
+                </div>
+              </div>
+              <div className="phone-stats">
+                <div className="stat-row">
+                  <span>Apps Built</span>
+                  <span className="stat-value">5+</span>
+                </div>
+                <div className="stat-row">
+                  <span>Users Served</span>
+                  <span className="stat-value">500+</span>
+                </div>
+                <div className="stat-row">
+                  <span>Code Quality</span>
+                  <span className="stat-value">A+</span>
+                </div>
+              </div>
+            </div>
+            <div className="phone-button"></div>
+          </div>
+          
+          <motion.div 
+            className="floating-badge badge-1"
+            animate={{ y: [-10, 10, -10], rotate: [-5, 5, -5] }}
+            transition={{ duration: 4, repeat: Infinity }}
+          >
+            <Trophy size={20} className="gold-icon" />
+            <span>SIH Winner</span>
+          </motion.div>
+          
+          <motion.div 
+            className="floating-badge badge-2"
+            animate={{ y: [10, -10, 10], rotate: [5, -5, 5] }}
+            transition={{ duration: 3.5, repeat: Infinity }}
+          >
+            <Zap size={20} />
+            <span>40% Faster</span>
+          </motion.div>
+        </motion.div>
+
+        <div className="reveal-glow-1"></div>
+        <div className="reveal-glow-2"></div>
+      </div>
     </section>
   );
 };
@@ -397,15 +643,15 @@ const About = () => (
           
           <div className="about-stats">
             <div className="stat-item">
-              <span className="stat-number gradient-text">500+</span>
+              <span className="stat-number gradient-text"><Counter end={500} suffix="+" /></span>
               <span className="stat-label">Users Served</span>
             </div>
             <div className="stat-item">
-              <span className="stat-number gradient-text">40%</span>
+              <span className="stat-number gradient-text"><Counter end={40} suffix="%" /></span>
               <span className="stat-label">Performance Boost</span>
             </div>
             <div className="stat-item">
-              <span className="stat-number gradient-text">5+</span>
+              <span className="stat-number gradient-text"><Counter end={5} suffix="+" /></span>
               <span className="stat-label">Projects Shipped</span>
             </div>
           </div>
@@ -524,7 +770,7 @@ const Experience = () => (
   </section>
 );
 
-// Projects Section
+// Projects Section — Redesigned with icons and colors
 const Projects = () => (
   <section id="projects" className="section section-dark" data-testid="projects-section">
     <div className="container">
@@ -548,8 +794,12 @@ const Projects = () => (
             viewport={{ once: true }}
             transition={{ delay: index * 0.1 }}
             whileHover={{ y: -5 }}
+            style={{ '--project-color': project.color }}
             data-testid={`project-${project.title.toLowerCase().replace(/\s+/g, '-')}`}
           >
+            <div className="project-icon-wrapper" style={{ background: `${project.color}20`, borderColor: `${project.color}40` }}>
+              <project.icon size={24} style={{ color: project.color }} />
+            </div>
             <div className="project-content">
               <h3 className="project-title">{project.title}</h3>
               <p className="project-description">{project.description}</p>
@@ -613,7 +863,7 @@ const Achievements = () => (
   </section>
 );
 
-// Contact Section
+// Contact Section — Fixed with Web3Forms (free, no backend needed)
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [loading, setLoading] = useState(false);
@@ -623,21 +873,37 @@ const Contact = () => {
     setLoading(true);
     
     try {
-      const res = await fetch(`${BACKEND_URL}/api/contact`, {
+      // Using Web3Forms — free email forwarding service, no backend needed
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          access_key: 'YOUR_ACCESS_KEY', // User will replace this
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          subject: `Portfolio Contact: ${formData.name}`,
+          from_name: 'Portfolio Contact Form',
+        })
       });
       
       const data = await res.json();
-      if (res.ok) {
-        toast.success('Message sent successfully!');
+      if (data.success) {
+        toast.success('Message sent successfully! 🎉');
         setFormData({ name: '', email: '', message: '' });
       } else {
-        toast.error(data.detail || 'Something went wrong');
+        // Fallback: open mailto
+        const mailtoLink = `mailto:${profileData.email}?subject=Portfolio%20Contact%20from%20${encodeURIComponent(formData.name)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`)}`;
+        window.open(mailtoLink, '_blank');
+        toast.success('Opening email client...');
+        setFormData({ name: '', email: '', message: '' });
       }
     } catch (err) {
-      toast.error('Failed to send message');
+      // Fallback: open mailto
+      const mailtoLink = `mailto:${profileData.email}?subject=Portfolio%20Contact%20from%20${encodeURIComponent(formData.name)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`)}`;
+      window.open(mailtoLink, '_blank');
+      toast.success('Opening email client...');
+      setFormData({ name: '', email: '', message: '' });
     }
     
     setLoading(false);
@@ -732,7 +998,7 @@ const Contact = () => {
                 data-testid="contact-message-input"
               />
             </div>
-            <button type="submit" className="btn btn-primary btn-full" disabled={loading} data-testid="contact-submit-btn">
+            <button type="submit" className="btn btn-primary btn-full btn-glow" disabled={loading} data-testid="contact-submit-btn">
               {loading ? 'Sending...' : 'Send Message'}
               <Send size={18} />
             </button>
