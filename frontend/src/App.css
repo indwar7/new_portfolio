@@ -833,8 +833,9 @@
 }
 
 .social-btn:hover {
-  background: var(--primary);
-  color: var(--bg-default);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--text-primary);
+  border-color: transparent;
   transform: translateY(-3px);
 }
 
