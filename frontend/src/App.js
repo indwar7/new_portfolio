@@ -1,0 +1,732 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Toaster, toast } from 'sonner';
+import { 
+  Menu, X, Github, Linkedin, Mail, Phone, MapPin, Download, 
+  ExternalLink, Trophy, Award, Code2, Smartphone, Database, 
+  Cloud, Zap, ChevronRight, Send, ArrowUp
+} from 'lucide-react';
+import './App.css';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || '';
+
+// Profile Data
+const profileData = {
+  name: "Abhaydeep Indwar",
+  title: "Software Engineer & Flutter Developer",
+  tagline: "Building pixel-perfect mobile experiences",
+  email: "abhayindwar7@gmail.com",
+  phone: "+91-82793-43179",
+  linkedin: "https://www.linkedin.com/in/abhay-indwar7/",
+  github: "https://github.com/indwar7",
+  profileImage: "https://customer-assets.emergentagent.com/job_sonic-portfolio-11/artifacts/yqs6xx8g_IMG_0063.JPG",
+  sihImage: "https://customer-assets.emergentagent.com/job_sonic-portfolio-11/artifacts/isablyju_abhay%20sih.JPG",
+};
+
+const skills = [
+  { name: "Flutter", icon: Smartphone, level: 95, category: "Mobile" },
+  { name: "Dart", icon: Code2, level: 92, category: "Mobile" },
+  { name: "React Native", icon: Smartphone, level: 80, category: "Mobile" },
+  { name: "Firebase", icon: Cloud, level: 90, category: "Backend" },
+  { name: "REST API", icon: Database, level: 88, category: "Backend" },
+  { name: "GraphQL", icon: Zap, level: 75, category: "Backend" },
+  { name: "Python", icon: Code2, level: 78, category: "Languages" },
+  { name: "Kotlin", icon: Code2, level: 72, category: "Languages" },
+];
+
+const experiences = [
+  {
+    company: "Unfluke",
+    role: "Software Engineer Intern",
+    period: "Dec 2025 - Present",
+    description: [
+      "Developed cross-platform mobile applications with React Native, implementing GraphQL APIs",
+      "Reduced server response time by 30% through optimized database interactions",
+      "Implementing state management solutions and RESTful API integrations"
+    ],
+    tech: ["React Native", "GraphQL", "REST API"]
+  },
+  {
+    company: "Ministry of Road Transport (SIH 2025)",
+    role: "App Developer & Team Lead",
+    period: "Sep 2025 - Dec 2025",
+    description: [
+      "Led team of 5 developers to build national mobility analytics platform",
+      "Achieved 40% accuracy improvement with trip detection algorithms",
+      "Reduced battery consumption by 35% with optimized background services"
+    ],
+    tech: ["Flutter", "Firebase", "REST APIs"]
+  },
+  {
+    company: "Commodity Trading Platform",
+    role: "Frontend Application Developer",
+    period: "May 2025 - Jul 2025",
+    description: [
+      "Architected real-time trading platform serving 500+ users",
+      "Reduced transaction processing time by 40%",
+      "Integrated WebSocket for live market data"
+    ],
+    tech: ["Flutter", "Firebase", "WebSocket"]
+  }
+];
+
+const projects = [
+  {
+    title: "TrackMate",
+    description: "National-level GPS trip detection app with offline sync. 40% accuracy improvement.",
+    tech: ["Flutter", "Firebase", "Google Maps API"],
+    github: "https://github.com/indwar7",
+    featured: true
+  },
+  {
+    title: "Peanut Trading App",
+    description: "Real-time commodity trading platform supporting 500+ users.",
+    tech: ["Flutter", "Firebase", "REST API"],
+    github: "https://github.com/indwar7",
+    featured: true
+  },
+  {
+    title: "Sikkim Tourism App",
+    description: "Cross-platform tourism app covering 50+ destinations. 70% stability improvement.",
+    tech: ["Flutter", "Firebase", "Google Maps"],
+    github: "https://github.com/indwar7",
+    featured: false
+  },
+  {
+    title: "Heart Disease Prediction",
+    description: "ML healthcare prediction system with 85% accuracy.",
+    tech: ["Python", "TensorFlow", "Flutter"],
+    github: "https://github.com/indwar7",
+    featured: false
+  }
+];
+
+const achievements = [
+  { title: "Smart India Hackathon 2025", subtitle: "Winner - National Level", icon: Trophy, highlight: true, prize: "₹1,50,000" },
+  { title: "IBM Certified", subtitle: "Project Management & Data Science", icon: Award, highlight: false },
+  { title: "NDA Qualified", subtitle: "National Defence Academy", icon: Award, highlight: false },
+  { title: "NCC B Certificate", subtitle: "National Cadet Corps", icon: Award, highlight: false }
+];
+
+// Animated Wave Component
+const SoundWave = () => (
+  <div className="sound-wave">
+    {[...Array(12)].map((_, i) => (
+      <motion.div
+        key={i}
+        className="wave-bar"
+        animate={{ scaleY: [1, Math.random() * 2 + 0.5, 1] }}
+        transition={{ duration: 0.5 + Math.random() * 0.5, repeat: Infinity, delay: i * 0.1 }}
+      />
+    ))}
+  </div>
+);
+
+// Navigation
+const Navigation = ({ activeSection }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const navItems = ['About', 'Skills', 'Experience', 'Projects', 'Achievements', 'Contact'];
+
+  return (
+    <motion.nav 
+      className={`nav ${scrolled ? 'nav-scrolled' : ''}`}
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      data-testid="navigation"
+    >
+      <div className="nav-container">
+        <a href="#hero" className="nav-logo" data-testid="nav-logo">
+          <span className="gradient-text">AI</span>
+        </a>
+        
+        <div className={`nav-links ${isOpen ? 'nav-open' : ''}`}>
+          {navItems.map((item) => (
+            <a 
+              key={item} 
+              href={`#${item.toLowerCase()}`}
+              className={`nav-link ${activeSection === item.toLowerCase() ? 'active' : ''}`}
+              onClick={() => setIsOpen(false)}
+              data-testid={`nav-${item.toLowerCase()}`}
+            >
+              {item}
+            </a>
+          ))}
+        </div>
+        
+        <button className="nav-toggle" onClick={() => setIsOpen(!isOpen)} data-testid="nav-toggle">
+          {isOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+    </motion.nav>
+  );
+};
+
+// Hero Section
+const Hero = () => {
+  const [typedText, setTypedText] = useState('');
+  const fullText = "Flutter Developer";
+  
+  useEffect(() => {
+    let i = 0;
+    const timer = setInterval(() => {
+      if (i < fullText.length) {
+        setTypedText(fullText.slice(0, i + 1));
+        i++;
+      } else {
+        clearInterval(timer);
+      }
+    }, 100);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <section id="hero" className="hero" data-testid="hero-section">
+      <div className="hero-bg-effects">
+        <div className="glow-orb glow-orb-1" />
+        <div className="glow-orb glow-orb-2" />
+      </div>
+      
+      <div className="hero-content">
+        <motion.div 
+          className="hero-text"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
+          <div className="hero-badge">
+            <Trophy size={16} className="gold-icon" />
+            <span>SIH 2025 Winner</span>
+          </div>
+          
+          <h1 className="hero-title">
+            Hi, I'm <span className="gradient-text">{profileData.name.split(' ')[0]}</span>
+          </h1>
+          
+          <h2 className="hero-subtitle">
+            {typedText}<span className="cursor">|</span>
+          </h2>
+          
+          <p className="hero-description">
+            {profileData.tagline}. Crafting immersive mobile experiences with Flutter, Firebase & modern technologies.
+          </p>
+          
+          <div className="hero-cta">
+            <a href="#contact" className="btn btn-primary" data-testid="hero-contact-btn">
+              Get In Touch <ChevronRight size={18} />
+            </a>
+            <a href="#projects" className="btn btn-outline" data-testid="hero-projects-btn">
+              View Work
+            </a>
+          </div>
+          
+          <div className="hero-socials">
+            <a href={profileData.github} target="_blank" rel="noopener noreferrer" className="social-link" data-testid="hero-github">
+              <Github size={20} />
+            </a>
+            <a href={profileData.linkedin} target="_blank" rel="noopener noreferrer" className="social-link" data-testid="hero-linkedin">
+              <Linkedin size={20} />
+            </a>
+            <a href={`mailto:${profileData.email}`} className="social-link" data-testid="hero-email">
+              <Mail size={20} />
+            </a>
+          </div>
+        </motion.div>
+        
+        <motion.div 
+          className="hero-image-wrapper"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+        >
+          <div className="hero-image-glow" />
+          <img src={profileData.profileImage} alt="Abhaydeep Indwar" className="hero-image" />
+          <SoundWave />
+        </motion.div>
+      </div>
+      
+      <motion.div 
+        className="scroll-indicator"
+        animate={{ y: [0, 10, 0] }}
+        transition={{ duration: 1.5, repeat: Infinity }}
+      >
+        <span>Scroll Down</span>
+        <div className="scroll-line" />
+      </motion.div>
+    </section>
+  );
+};
+
+// About Section
+const About = () => (
+  <section id="about" className="section" data-testid="about-section">
+    <div className="container">
+      <motion.div 
+        className="section-header"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
+        <span className="section-label">About Me</span>
+        <h2 className="section-title">Passionate about <span className="gradient-text">Mobile Innovation</span></h2>
+      </motion.div>
+      
+      <div className="about-grid">
+        <motion.div 
+          className="about-content"
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+        >
+          <p>
+            I'm a Software Engineer specializing in cross-platform mobile development. Currently pursuing B.Tech in Computer Science (Data Science) at AKGEC Ghaziabad with a CGPA of 8.0.
+          </p>
+          <p>
+            As the winner of Smart India Hackathon 2025, I led a team of 5 developers to build a national-level mobility analytics platform for the Ministry of Road Transport. My passion lies in creating performant, user-centric mobile applications.
+          </p>
+          <p>
+            I'm proficient in Flutter, Dart, Firebase, React Native, and various backend technologies. Always eager to learn and contribute to innovative projects.
+          </p>
+          
+          <div className="about-stats">
+            <div className="stat-item">
+              <span className="stat-number gradient-text">500+</span>
+              <span className="stat-label">Users Served</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number gradient-text">40%</span>
+              <span className="stat-label">Performance Boost</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number gradient-text">5+</span>
+              <span className="stat-label">Projects Shipped</span>
+            </div>
+          </div>
+        </motion.div>
+        
+        <motion.div 
+          className="about-image"
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+        >
+          <div className="about-image-wrapper">
+            <img src={profileData.sihImage} alt="Abhay at SIH 2025" />
+            <div className="image-badge">
+              <Trophy size={16} className="gold-icon" />
+              <span>SIH Winner</span>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  </section>
+);
+
+// Skills Section
+const Skills = () => (
+  <section id="skills" className="section section-dark" data-testid="skills-section">
+    <div className="container">
+      <motion.div 
+        className="section-header"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
+        <span className="section-label">Skills</span>
+        <h2 className="section-title">Technologies I <span className="gradient-text">Work With</span></h2>
+      </motion.div>
+      
+      <div className="skills-grid">
+        {skills.map((skill, index) => (
+          <motion.div
+            key={skill.name}
+            className="skill-card"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.1 }}
+            whileHover={{ scale: 1.05, borderColor: 'rgba(0, 229, 255, 0.5)' }}
+            data-testid={`skill-${skill.name.toLowerCase().replace(' ', '-')}`}
+          >
+            <skill.icon className="skill-icon" size={32} />
+            <h3 className="skill-name">{skill.name}</h3>
+            <span className="skill-category">{skill.category}</span>
+            <div className="skill-bar">
+              <motion.div 
+                className="skill-progress"
+                initial={{ width: 0 }}
+                whileInView={{ width: `${skill.level}%` }}
+                viewport={{ once: true }}
+                transition={{ duration: 1, delay: 0.3 }}
+              />
+            </div>
+            <span className="skill-level">{skill.level}%</span>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+// Experience Section
+const Experience = () => (
+  <section id="experience" className="section" data-testid="experience-section">
+    <div className="container">
+      <motion.div 
+        className="section-header"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
+        <span className="section-label">Experience</span>
+        <h2 className="section-title">My <span className="gradient-text">Journey</span></h2>
+      </motion.div>
+      
+      <div className="timeline">
+        {experiences.map((exp, index) => (
+          <motion.div
+            key={index}
+            className="timeline-item"
+            initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.2 }}
+            data-testid={`experience-${index}`}
+          >
+            <div className="timeline-marker" />
+            <div className="timeline-content glass">
+              <span className="timeline-period">{exp.period}</span>
+              <h3 className="timeline-role">{exp.role}</h3>
+              <h4 className="timeline-company">{exp.company}</h4>
+              <ul className="timeline-description">
+                {exp.description.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+              <div className="timeline-tech">
+                {exp.tech.map((t) => (
+                  <span key={t} className="tech-tag">{t}</span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+// Projects Section
+const Projects = () => (
+  <section id="projects" className="section section-dark" data-testid="projects-section">
+    <div className="container">
+      <motion.div 
+        className="section-header"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
+        <span className="section-label">Projects</span>
+        <h2 className="section-title">Featured <span className="gradient-text">Work</span></h2>
+      </motion.div>
+      
+      <div className="projects-bento">
+        {projects.map((project, index) => (
+          <motion.div
+            key={project.title}
+            className={`project-card ${project.featured ? 'project-featured' : ''}`}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.1 }}
+            whileHover={{ y: -5 }}
+            data-testid={`project-${project.title.toLowerCase().replace(/\s+/g, '-')}`}
+          >
+            <div className="project-content">
+              <h3 className="project-title">{project.title}</h3>
+              <p className="project-description">{project.description}</p>
+              <div className="project-tech">
+                {project.tech.map((t) => (
+                  <span key={t} className="tech-tag">{t}</span>
+                ))}
+              </div>
+              <a href={project.github} target="_blank" rel="noopener noreferrer" className="project-link">
+                <Github size={18} />
+                <span>View Code</span>
+                <ExternalLink size={14} />
+              </a>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+// Achievements Section
+const Achievements = () => (
+  <section id="achievements" className="section" data-testid="achievements-section">
+    <div className="container">
+      <motion.div 
+        className="section-header"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
+        <span className="section-label">Achievements</span>
+        <h2 className="section-title">Milestones & <span className="gradient-text">Recognitions</span></h2>
+      </motion.div>
+      
+      <div className="achievements-grid">
+        {achievements.map((achievement, index) => (
+          <motion.div
+            key={achievement.title}
+            className={`achievement-card ${achievement.highlight ? 'achievement-highlight' : ''}`}
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.1 }}
+            whileHover={{ scale: 1.03 }}
+            data-testid={`achievement-${index}`}
+          >
+            <achievement.icon 
+              size={40} 
+              className={achievement.highlight ? 'gold-icon' : 'icon'} 
+            />
+            <h3 className="achievement-title">{achievement.title}</h3>
+            <p className="achievement-subtitle">{achievement.subtitle}</p>
+            {achievement.prize && (
+              <span className="achievement-prize">{achievement.prize}</span>
+            )}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+// Contact Section
+const Contact = () => {
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      
+      const data = await res.json();
+      if (res.ok) {
+        toast.success('Message sent successfully!');
+        setFormData({ name: '', email: '', message: '' });
+      } else {
+        toast.error(data.detail || 'Something went wrong');
+      }
+    } catch (err) {
+      toast.error('Failed to send message');
+    }
+    
+    setLoading(false);
+  };
+
+  return (
+    <section id="contact" className="section section-dark" data-testid="contact-section">
+      <div className="container">
+        <motion.div 
+          className="section-header"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <span className="section-label">Contact</span>
+          <h2 className="section-title">Let's <span className="gradient-text">Connect</span></h2>
+        </motion.div>
+        
+        <div className="contact-grid">
+          <motion.div 
+            className="contact-info"
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <h3>Get in touch</h3>
+            <p>I'm always open to discussing new projects, creative ideas, or opportunities.</p>
+            
+            <div className="contact-links">
+              <a href={`mailto:${profileData.email}`} className="contact-link" data-testid="contact-email">
+                <Mail size={20} />
+                <span>{profileData.email}</span>
+              </a>
+              <a href={`tel:${profileData.phone}`} className="contact-link" data-testid="contact-phone">
+                <Phone size={20} />
+                <span>{profileData.phone}</span>
+              </a>
+              <div className="contact-link">
+                <MapPin size={20} />
+                <span>Ghaziabad, India</span>
+              </div>
+            </div>
+            
+            <div className="contact-socials">
+              <a href={profileData.github} target="_blank" rel="noopener noreferrer" className="social-btn" data-testid="contact-github">
+                <Github size={22} />
+              </a>
+              <a href={profileData.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" data-testid="contact-linkedin">
+                <Linkedin size={22} />
+              </a>
+            </div>
+          </motion.div>
+          
+          <motion.form 
+            className="contact-form glass"
+            onSubmit={handleSubmit}
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            data-testid="contact-form"
+          >
+            <div className="form-group">
+              <input
+                type="text"
+                placeholder="Your Name"
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                required
+                className="form-input"
+                data-testid="contact-name-input"
+              />
+            </div>
+            <div className="form-group">
+              <input
+                type="email"
+                placeholder="Your Email"
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                required
+                className="form-input"
+                data-testid="contact-email-input"
+              />
+            </div>
+            <div className="form-group">
+              <textarea
+                placeholder="Your Message"
+                value={formData.message}
+                onChange={(e) => setFormData({...formData, message: e.target.value})}
+                required
+                rows={5}
+                className="form-input"
+                data-testid="contact-message-input"
+              />
+            </div>
+            <button type="submit" className="btn btn-primary btn-full" disabled={loading} data-testid="contact-submit-btn">
+              {loading ? 'Sending...' : 'Send Message'}
+              <Send size={18} />
+            </button>
+          </motion.form>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// Footer
+const Footer = () => (
+  <footer className="footer" data-testid="footer">
+    <div className="container">
+      <div className="footer-content">
+        <span className="footer-logo gradient-text">Abhaydeep Indwar</span>
+        <p>© {new Date().getFullYear()} All Rights Reserved</p>
+        <div className="footer-links">
+          <a href={profileData.github} target="_blank" rel="noopener noreferrer"><Github size={18} /></a>
+          <a href={profileData.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={18} /></a>
+          <a href={`mailto:${profileData.email}`}><Mail size={18} /></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+// Back to Top Button
+const BackToTop = () => {
+  const [visible, setVisible] = useState(false);
+  
+  useEffect(() => {
+    const handleScroll = () => setVisible(window.scrollY > 500);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.a
+          href="#hero"
+          className="back-to-top"
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0 }}
+          whileHover={{ scale: 1.1 }}
+          data-testid="back-to-top"
+        >
+          <ArrowUp size={24} />
+        </motion.a>
+      )}
+    </AnimatePresence>
+  );
+};
+
+// Main App
+function App() {
+  const [activeSection, setActiveSection] = useState('hero');
+  
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+    
+    document.querySelectorAll('section').forEach((section) => {
+      observer.observe(section);
+    });
+    
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="app" data-testid="app">
+      <Toaster position="top-right" theme="dark" />
+      <Navigation activeSection={activeSection} />
+      <Hero />
+      <About />
+      <Skills />
+      <Experience />
+      <Projects />
+      <Achievements />
+      <Contact />
+      <Footer />
+      <BackToTop />
+    </div>
+  );
+}
+
+export default App;
