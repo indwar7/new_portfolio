@@ -3,8 +3,9 @@ import sys
 from datetime import datetime
 
 class PortfolioAPITester:
-    def __init__(self, base_url="https://sonic-portfolio-11.stage-preview.emergentagent.com"):
+    def __init__(self, base_url="http://localhost:8001"):
         self.base_url = base_url
+        self.external_url = "https://sonic-portfolio-11.stage-preview.emergentagent.com"
         self.tests_run = 0
         self.tests_passed = 0
         self.failed_tests = []
