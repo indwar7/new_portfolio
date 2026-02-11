@@ -95,6 +95,10 @@ def main():
     
     # Setup
     tester = PortfolioAPITester()
+    
+    # Test both local and external URLs
+    print(f"\n🔧 Testing Backend locally: {tester.base_url}")
+    print(f"🌐 External URL should be: {tester.external_url}")
 
     # Run tests
     print("\n📋 Running Backend API Tests:")
@@ -107,6 +111,17 @@ def main():
     
     # Test 3: Get Contacts
     get_contacts_success, _ = tester.test_get_contacts()
+    
+    # Test external URL accessibility
+    print(f"\n🌐 Testing External URL Access...")
+    try:
+        response = requests.get(f"{tester.external_url}/api/health", timeout=10)
+        if response.status_code == 200:
+            print("✅ External URL is accessible")
+        else:
+            print(f"⚠️  External URL returns {response.status_code} - may need ingress configuration")
+    except Exception as e:
+        print(f"❌ External URL not accessible: {str(e)}")
 
     # Print results
     print("\n" + "=" * 50)
